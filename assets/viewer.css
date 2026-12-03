@@ -16,6 +16,11 @@
   --find: rgba(255, 212, 0, 0.45);
   --find-current: rgba(255, 145, 0, 0.75);
   --shadow: 0 6px 24px rgba(31, 35, 40, 0.12);
+  --edit: #a3480a;
+  --edit-soft: rgba(163, 72, 10, 0.10);
+  --edit-ink: #ffffff;
+  --switch-off: #8c959f;
+  --toolbar-bg: #fbfbfc;
   --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --mono: "Cascadia Code", "Cascadia Mono", Consolas, "SF Mono", "Liberation Mono", monospace;
   color-scheme: light;
@@ -37,6 +42,11 @@
   --find: rgba(255, 200, 0, 0.32);
   --find-current: rgba(255, 145, 0, 0.6);
   --shadow: 0 6px 24px rgba(1, 4, 9, 0.6);
+  --edit: #f2a54a;
+  --edit-soft: rgba(242, 165, 74, 0.13);
+  --edit-ink: #1a1205;
+  --switch-off: #6e7681;
+  --toolbar-bg: #11161d;
   color-scheme: dark;
 }
 
@@ -171,6 +181,231 @@ body.no-toc #sidebar, body.empty #sidebar { display: none; }
 [data-theme-mode="light"] .ico-sun { display: block; }
 [data-theme-mode="dark"] .ico-moon { display: block; }
 :root:not([data-theme-mode="light"]):not([data-theme-mode="dark"]) .ico-auto { display: block; }
+
+/* ---------- Edit switch ---------- */
+
+#btn-edit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#btn-edit:hover { background: var(--accent-soft); color: var(--fg); }
+#btn-edit[aria-checked="true"] { background: var(--edit-soft); color: var(--edit); }
+body.empty #btn-edit, body.empty .bar-sep { display: none; }
+
+.switch-track {
+  position: relative;
+  display: block;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--switch-off);
+  transition: background 0.15s;
+}
+
+.switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: left 0.15s;
+}
+
+#btn-edit[aria-checked="true"] .switch-track { background: var(--edit); }
+#btn-edit[aria-checked="true"] .switch-knob { left: 16px; }
+
+.bar-sep { width: 1px; height: 20px; margin: 0 6px; background: var(--border); }
+
+/* ---------- Formatting toolbar ---------- */
+
+#edit-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-bottom: 2px solid var(--edit);
+  background: var(--toolbar-bg);
+}
+
+#edit-toolbar[hidden] { display: none; }
+
+.tb-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg-muted);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tb-btn:hover { background: var(--accent-soft); color: var(--fg); }
+.tb-btn.on { background: var(--accent-soft); color: var(--accent); }
+.tb-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tb-text { font-size: 15px; }
+.tb-text b { font-weight: 800; }
+.tb-italic { font-family: Georgia, serif; font-size: 16px; font-style: italic; }
+.tb-strike { text-decoration: line-through; }
+
+.tb-sep { width: 1px; height: 18px; margin: 0 6px; background: var(--border); }
+
+#tb-style {
+  width: 136px;
+  height: 30px;
+  padding: 0 6px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#dirty-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+  font-size: 12.5px;
+  color: var(--fg-muted);
+}
+
+#dirty-note[hidden] { display: none; }
+.dirty-dot { width: 7px; height: 7px; border-radius: 4px; background: var(--edit); }
+
+#btn-save {
+  height: 30px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-theme="dark"] #btn-save { color: #0d1117; }
+#btn-save:disabled { opacity: 0.45; cursor: default; }
+
+/* While editing, the page is a text field: a caret, and blocks that cannot be edited here say so. */
+body.editing #doc { outline: none; caret-color: var(--fg); }
+body.editing #doc a { cursor: text; }
+body.editing #doc [data-md-raw] { opacity: 0.75; cursor: not-allowed; }
+body.editing #doc [data-md-raw]:hover { outline: 1px dashed var(--border); outline-offset: 4px; }
+
+/* ---------- Small dialog (link, picture) ---------- */
+
+#dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: start center;
+  padding-top: 110px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+#dialog-backdrop[hidden] { display: none; }
+
+#dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 380px;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+#dialog-title { font-weight: 650; font-size: 14.5px; margin-bottom: 4px; }
+#dialog label { font-size: 12.5px; color: var(--fg-muted); margin-top: 4px; }
+#dialog label[hidden], #dialog input[hidden] { display: none; }
+
+#dialog input {
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+
+#dialog input:focus { border-color: var(--accent); }
+
+.dialog-row { display: flex; gap: 8px; }
+.dialog-row input { flex: 1; min-width: 0; }
+
+#dialog-browse {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#dialog-browse:hover { border-color: var(--accent); }
+#dialog-browse[hidden] { display: none; }
+
+.dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+
+.dialog-buttons button {
+  height: 30px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dialog-buttons button[type="submit"] { border-color: var(--accent); background: var(--accent); color: #ffffff; font-weight: 600; }
+[data-theme="dark"] .dialog-buttons button[type="submit"] { color: #0d1117; }
 
 /* ---------- Find bar ---------- */
 
@@ -419,7 +654,7 @@ kbd {
 }
 
 @media print {
-  #sidebar, #bar, #findbar, #empty { display: none; }
+  #sidebar, #bar, #findbar, #empty, #edit-toolbar, #dialog-backdrop { display: none; }
   #scroller { overflow: visible; }
   #doc { max-width: none; padding: 0; }
 }

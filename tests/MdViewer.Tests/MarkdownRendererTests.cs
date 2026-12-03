@@ -43,6 +43,6 @@ public class MarkdownRendererTests
     {
         var html = MarkdownRenderer.ToHtml("---\ntitle: x\n---\n\n| a | b |\n|---|---|\n| 1 | 2 |\n");
         Assert.DoesNotContain("title: x", html);
-        Assert.Contains("<table>", html);
+        Assert.Contains("<table", html);
     }
 }

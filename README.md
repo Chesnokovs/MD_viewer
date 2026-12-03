@@ -1,6 +1,6 @@
 # MdViewer
 
-A small, fast Markdown viewer for Windows. Install it per user with the MSI, with no
+A small, fast Markdown viewer for Windows, with an edit mode for quick changes. Install it per user with the MSI, with no
 administrator rights needed, or build a single 2 MB `.exe` that runs from anywhere.
 
 ![MdViewer, light theme](docs/screenshot-light.png)
@@ -16,6 +16,9 @@ administrator rights needed, or build a single 2 MB `.exe` that runs from anywhe
   and C# to SQL and YAML
 - **Table of contents** — sidebar built from the document's headings, follows your scrolling
 - **Find in document** — `Ctrl+F`, with match counter and next/previous
+- **Edit in place** — flip the switch in the top bar and type straight into the page,
+  with a toolbar for headings, lists, links, pictures and tables; saving rewrites only
+  what you changed
 - **Live reload** — edit the file in any editor and the view updates by itself, keeping your place
 - **Drag and drop** — drop a `.md` file onto the window
 - **Relative images and links** — pictures next to the document (or in a sibling folder,
@@ -32,9 +35,40 @@ administrator rights needed, or build a single 2 MB `.exe` that runs from anywhe
 | `Enter` `F3`   | Next match                    |
 | `Shift+Enter` `Shift+F3` | Previous match      |
 | `Esc`          | Close find                    |
-| `Ctrl+B`       | Show / hide the contents pane |
+| `Ctrl+B`       | Show / hide the contents pane (bold while editing) |
+| `Ctrl+E`       | Switch between reading and editing |
+| `Ctrl+S`       | Save changes                  |
 | `Ctrl+D`       | Theme: light → dark → follow Windows |
 | `Ctrl+ +` `-`  | Zoom in / out                 |
+
+## Editing
+
+MdViewer always opens a document read-only, so nothing changes by accident. The
+**Read-only** switch at the top right turns editing on (`Ctrl+E`); it goes amber and a
+formatting toolbar appears. Click anywhere in the text and type.
+
+The toolbar covers what Markdown can say without you having to remember the syntax:
+undo and redo, a text style menu (normal text, headings 1–4), bold, italic,
+strikethrough, code in a line, link, picture, bulleted, numbered and check lists, quote,
+code block, table and divider line. `Ctrl+B`, `Ctrl+I`, `Ctrl+K` (link), `Ctrl+Z` and
+`Ctrl+Y` work as in any editor. In a table, `Tab` moves to the next cell and adds a row
+after the last one; in a list, `Tab` and `Shift+Tab` indent and outdent. While editing, a
+click on a link places the caret in it; `Ctrl+click` follows it.
+
+For a picture, **Choose file…** in the picture dialog picks one from disk and writes it
+as a path relative to the document, so the folder can move as a whole. A picture on
+another drive is offered a copy in an `images` folder next to the document, since the
+viewer only shows files from the document's own drive.
+
+`Ctrl+S` or **Save** writes the file. Only the paragraphs, lists and other blocks you
+touched are rewritten; everything else stays exactly as it was in the file, including
+front matter, link definitions, raw HTML and your own spacing. The file keeps its
+encoding and line endings. Switching back to reading keeps unsaved changes, and the
+window asks before closing or opening another document over them. If another program
+changes the file while you edit, MdViewer says so and asks before saving over it.
+
+Pasted text arrives as plain text. Raw HTML blocks and footnotes are shown but cannot be
+edited in the page; change those in a text editor.
 
 ## Install
 
@@ -125,7 +159,7 @@ wix extension add -g WixToolset.UI.wixext/5.0.2
 Then:
 
 ```powershell
-.\installer\build-installer.ps1 -Version 1.1.0
+.\installer\build-installer.ps1 -Version 1.2.0
 ```
 
 This publishes a **self-contained, ReadyToRun** build (the .NET runtime is bundled and
@@ -144,6 +178,11 @@ on other people's machines. Signing needs a certificate from a commercial author
 The window is a WinForms host around a WebView2 control. Markdown is converted to HTML
 in C# with Markdig; the page in `assets/` renders it, builds the table of contents and
 runs the find bar. `LinkPolicy.cs` holds every rule about what a document may reach.
+
+For editing, every top-level block is rendered with its position in the source. On save,
+the page (`assets/md-serialize.js`) turns only changed or new blocks back into Markdown
+and lists the untouched ones by number, and `DocumentEditor.cs` splices the result into
+the original text, then writes it to a temporary file next to the document and swaps it in.
 
 The interface is embedded in the executable and answered straight from memory over a
 made-up host name, so nothing is unpacked to disk and there is no folder mapping to go
@@ -182,6 +221,8 @@ that server: opening a document with a badge tells the badge's host that you did
 - Find matches text within one run of formatting: `**bold** text` is not found by the
   query "bold text".
 - Mermaid diagrams and maths are shown as their source text, not rendered.
+- Editing rewrites a changed block in a standard Markdown spelling, so `__bold__` in an
+  edited paragraph comes back as `**bold**`, and an edited table is re-aligned.
 - Relative paths inside inline `style="background: url(...)"` are not rewritten.
 
 ## Licence

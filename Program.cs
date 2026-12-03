@@ -39,7 +39,11 @@ internal static class Program
             SingleInstance.Listen(form.OpenFromOtherInstance);
             // Hand the session back as soon as the window starts closing, not when the
             // process finally exits: a launch in between gets its own window.
-            form.FormClosing += (_, _) => SingleInstance.Release();
+            form.FormClosing += (_, e) =>
+            {
+                // The window may stay open after all, to save or keep unsaved edits.
+                if (!e.Cancel) SingleInstance.Release();
+            };
         }
 
         Application.Run(form);

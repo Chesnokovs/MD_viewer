@@ -10,7 +10,7 @@
     <AssemblyName>MdViewer</AssemblyName>
     <ApplicationIcon>assets\app.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>MdViewer</Product>
     <Description>Lightweight Markdown file viewer</Description>
     <Company>Sergei Chesnokov</Company>
@@ -33,6 +33,7 @@
     <EmbeddedResource Include="assets\viewer.html" />
     <EmbeddedResource Include="assets\viewer.css" />
     <EmbeddedResource Include="assets\viewer.js" />
+    <EmbeddedResource Include="assets\md-serialize.js" />
     <EmbeddedResource Include="assets\highlight.min.js" />
     <!-- Generated from tools\hljs-themes by tools\make_hljs_css.py -->
     <EmbeddedResource Include="assets\hljs.css" />
