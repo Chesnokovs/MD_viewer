@@ -117,7 +117,8 @@
 
   /* A line that would read as a heading, list item or quote is escaped so it stays text. */
   function paragraph(text) {
-    text = text.replace(/\\\n$/, "").replace(/^[ \t]+|[ \t]+$/g, "");
+    /* Line breaks at either end are the editor's placeholders, not the author's. */
+    text = text.replace(/^(\s*\\\n)+/, "").replace(/(\\\n\s*)+$/, "").replace(/^[ \t]+|[ \t]+$/g, "");
     return text.split("\n").map(function (line) {
       return line.replace(/^(\s*)(#{1,6}(?=\s|$)|[>+-](?=\s|$)|\d+(?=[.)](\s|$)))/, "$1\\$2");
     }).join("\n");
@@ -286,7 +287,10 @@
         if (Array.prototype.some.call(element.childNodes, isBlock)) return blocks(element, ctx);
         return paragraph(inline(element, ctx));
       case "UL": case "OL": return list(element, ctx);
-      case "BLOCKQUOTE": return prefixLines(blocks(element, ctx), "> ");
+      case "BLOCKQUOTE":
+        /* An emptied quote is gone, not a stray ">" line. */
+        var quoted = blocks(element, ctx);
+        return quoted.trim() ? prefixLines(quoted, "> ") : "";
       case "PRE": return fence(element);
       case "TABLE": return table(element, ctx);
       case "HR": return "---";

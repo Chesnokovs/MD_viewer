@@ -85,12 +85,43 @@ internal static class DocumentEditor
         Flush(blocks.Count);
 
         var result = new StringBuilder(source);
-        foreach (var (start, end, text) in edits.OrderByDescending(e => e.Start).ThenByDescending(e => e.End))
+        foreach (var (start, end, text) in Coalesce(edits).AsEnumerable().Reverse())
         {
             result.Remove(start, end - start);
             result.Insert(start, newLine == "\n" ? text : text.Replace("\n", newLine));
         }
-        return result.ToString();
+        return KeepFinalNewline(source, result.ToString());
+    }
+
+    /// <summary>
+    /// Joins edits whose ranges overlap. Removing the last two blocks does that: the one
+    /// before takes the blank lines after it, and the last one takes the same lines from
+    /// the other side. Applied separately, the second edit would run past the text.
+    /// </summary>
+    private static List<(int Start, int End, string Text)> Coalesce(List<(int Start, int End, string Text)> edits)
+    {
+        var merged = new List<(int Start, int End, string Text)>();
+        foreach (var edit in edits.OrderBy(e => e.Start).ThenBy(e => e.End))
+        {
+            if (merged.Count > 0 && edit.Start < merged[^1].End)
+            {
+                var previous = merged[^1];
+                merged[^1] = (previous.Start, Math.Max(previous.End, edit.End), previous.Text + edit.Text);
+            }
+            else
+            {
+                merged.Add(edit);
+            }
+        }
+        return merged;
+    }
+
+    /// <summary>Ends the file the way it ended before: removals at the end must not leave extra blank lines, or none.</summary>
+    private static string KeepFinalNewline(string source, string result)
+    {
+        var tail = source.Length - source.TrimEnd('\r', '\n').Length;
+        if (tail == 0 || result.Length == 0) return result;
+        return result.TrimEnd('\r', '\n') + source[^tail..];
     }
 
     /// <summary>Removes a block together with the blank lines that separated it from what follows.</summary>

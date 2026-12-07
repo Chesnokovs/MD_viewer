@@ -138,6 +138,25 @@ public class DocumentEditorTests
     }
 
     [Fact]
+    public void Removing_the_last_blocks_together_keeps_one_final_newline()
+    {
+        var (src, blocks) = Parse(Source);
+        var result = DocumentEditor.Apply(src, blocks, new[] { Keep(0), Keep(1) }, "\n");
+
+        Assert.EndsWith("First  paragraph with __odd__ style.\n\n*[HTML]: HyperText Markup Language\n", result);
+    }
+
+    [Fact]
+    public void Replacing_the_whole_text_keeps_only_what_the_page_never_showed()
+    {
+        // Select all and type: every block goes, and the new text takes the first one's place.
+        var (src, blocks) = Parse(Source);
+        var result = DocumentEditor.Apply(src, blocks, new[] { Insert("Brand new.") }, "\n");
+
+        Assert.Equal("---\ntitle: x\n---\n\nBrand new.\n\n*[HTML]: HyperText Markup Language\n", result);
+    }
+
+    [Fact]
     public void Empty_document_gets_its_first_text()
     {
         var result = DocumentEditor.Apply("", Array.Empty<BlockSpan>(), new[] { Insert("# Hello") }, "\n");

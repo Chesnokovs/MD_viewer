@@ -10,7 +10,7 @@
     <AssemblyName>MdViewer</AssemblyName>
     <ApplicationIcon>assets\app.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Product>MdViewer</Product>
     <Description>Lightweight Markdown file viewer</Description>
     <Company>Sergei Chesnokov</Company>

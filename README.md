@@ -159,7 +159,7 @@ wix extension add -g WixToolset.UI.wixext/5.0.2
 Then:
 
 ```powershell
-.\installer\build-installer.ps1 -Version 1.2.0
+.\installer\build-installer.ps1 -Version 1.2.1
 ```
 
 This publishes a **self-contained, ReadyToRun** build (the .NET runtime is bundled and
